@@ -68,7 +68,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         AudioEngine.nativeStart()
-        AudioEngine.nativeSetMasterGain(2.8f)
+        AudioEngine.nativeSetMasterGain(1.0f)
         AudioEngine.nativeSetVelocityCurve(velCurveIndex)
         AudioEngine.nativeSetReverbWet(0.12f)
 
@@ -106,9 +106,14 @@ class MainActivity : AppCompatActivity() {
             @Suppress("UNUSED_VARIABLE") val unused = intent
         }
 
+        binding.seekVolume.max = 200
+        binding.seekVolume.progress = 100
+        binding.tvVolumeLabel.text = "Vol 100%"
+        AudioEngine.nativeSetMasterGain(1.0f)
+
         binding.seekVolume.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
-                val pct = 50 + progress
+                val pct = progress
                 binding.tvVolumeLabel.text = "Vol ${pct}%"
                 AudioEngine.nativeSetMasterGain(pct / 100.0f)
             }
@@ -237,7 +242,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         thread {
-            val res = InsRepository.tryLoadDefaultPath()
+            val res = InsRepository.tryLoadDefaultPath(this)
             if (res != null && res.success) {
                 runOnUiThread { applyLoadResult(res) }
             }
